@@ -1,0 +1,12 @@
+# Ignore local secret environment configurations
+.env
+
+# Ignore heavy node dependency packages
+node_modules/
+
+# Ignore local system logs and cache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db

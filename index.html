@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Crumbs & Loops | BY AKOSUA</title>
+
+  <!-- SEO & Meta -->
+  <meta name="description" content="Premium Artisan Bakery Order & Sales Management System">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+  <!-- Background Elements -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="header-modern">
+      <div class="logo">
+        <img src="img/logo.jpg" alt="Crumbs & Loops Logo" class="logo-img">
+        <span>BY AKOSUA</span>
+      </div>
+      <div class="quick-stats">
+        <button id="themeToggle" class="stat-pill"
+          style="cursor:pointer; border:none; background:rgba(255,255,255,0.8); width:40px; justify-content:center;">
+          <i class="fas fa-moon"></i>
+        </button>
+        <div id="headerCloudSyncPill" class="stat-pill" style="display: none; background: rgba(44, 122, 62, 0.1); color: var(--accent); border-color: rgba(44, 122, 62, 0.3);" title="Cloud Sync Active">
+          <i class="fas fa-cloud" style="animation: pulse 2s infinite;"></i> <span style="font-size: 0.7rem; font-weight: 800;">SYNCED</span>
+        </div>
+        <div class="stat-pill" title="Today's Revenue"><i class="fas fa-coins"></i> <span id="quickRevenue">0₵</span>
+        </div>
+        <div class="stat-pill" title="Today's Orders"><i class="fas fa-clipboard-list"></i> <span
+            id="quickOrders">0</span></div>
+      </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="order">
+        <i class="fas fa-plus-circle"></i> Order
+      </button>
+      <button class="tab-btn" data-tab="dashboard">
+        <i class="fas fa-chart-line"></i> Sales
+      </button>
+      <button class="tab-btn" data-tab="inventory">
+        <i class="fas fa-boxes-stacked"></i> Stock
+      </button>
+      <button class="tab-btn" data-tab="customers">
+        <i class="fas fa-users"></i> Clients
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <i class="fas fa-cog"></i> Settings
+      </button>
+      <button class="tab-btn" data-tab="cloud">
+        <i class="fas fa-cloud"></i> Cloud Sync
+      </button>
+    </nav>
+
+    <!-- Order Panel -->
+    <main id="orderPanel">
+      <div class="card-modern">
+        <section>
+          <div class="section-title"><i class="fas fa-user-circle"></i> Customer Details</div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="custName" class="premium-input" placeholder="Customer Name" style="flex: 2;">
+            <select id="orderType" class="premium-input" style="flex: 1;">
+              <option value="Pickup">🏪 Pickup</option>
+              <option value="Delivery">🚚 Delivery</option>
+            </select>
+          </div>
+          <input type="tel" id="custPhone" class="premium-input" placeholder="Phone Number (WhatsApp)">
+          <textarea id="orderNotes" class="premium-input" placeholder="Special Notes (e.g. Happy Birthday, No Nuts)"
+            style="border-radius: 1.2rem; height: 80px; resize: none;"></textarea>
+        </section>
+
+        <section style="margin-top: 2rem;">
+          <div class="section-title"><i class="fas fa-cake-candles"></i> Choose Flavours</div>
+          <div class="grid-check" id="flavorsContainer">
+            <!-- Loaded via JS -->
+          </div>
+        </section>
+
+        <section>
+          <div class="section-title"><i class="fas fa-cubes"></i> Mini Loaves</div>
+          <div class="product-buttons" id="miniLoavesContainer">
+            <!-- Loaded via JS -->
+          </div>
+        </section>
+
+        <section style="margin-top: 1.5rem;">
+          <div class="section-title"><i class="fas fa-bread-slice"></i> Small Loaves</div>
+          <div class="product-buttons" id="smallLoavesContainer">
+            <!-- Loaded via JS -->
+          </div>
+        </section>
+
+        <section style="margin-top: 1.5rem;">
+          <div class="section-title"><i class="fas fa-square"></i> Mini Squares</div>
+          <div class="product-buttons" id="miniSquaresContainer">
+            <!-- Loaded via JS -->
+          </div>
+        </section>
+
+        <section style="margin-top: 1.5rem;">
+          <div class="section-title"><i class="fas fa-candy-cane"></i> Add Toppings (+5₵ each)</div>
+          <div class="grid-check" id="toppingsContainer">
+            <!-- Loaded via JS -->
+          </div>
+        </section>
+
+        <div class="total-modern">
+          <div class="total-row">
+            <span>Base Products</span>
+            <span id="preTotal">0₵</span>
+          </div>
+          <div class="total-row">
+            <span>Toppings</span>
+            <span id="topTotal">0₵</span>
+          </div>
+          <div class="total-row grand">
+            <span>GRAND TOTAL</span>
+            <span id="finalTotal">0₵</span>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button id="saveOrderAction" class="btn btn-pending">
+            <i class="fas fa-bookmark"></i> Save Draft
+          </button>
+          <button id="markPendingAction" class="btn btn-paid">
+            <i class="fas fa-clock"></i> Mark Pending
+          </button>
+          <button id="markPaidAction" class="btn btn-save">
+            <i class="fas fa-check-circle"></i> Complete & Mark Paid
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Dashboard Panel -->
+    <div id="dashboardPanel" style="display: none;">
+      <div class="card-modern">
+        <div class="section-title"><i class="fas fa-chart-simple"></i> Today's Pulse</div>
+        <div class="analytics-mini">
+          <div class="metric-tile">
+            <i class="fas fa-receipt"></i>
+            <div class="value" id="dTotalOrders">0</div>
+            <div class="label">Total Orders</div>
+          </div>
+          <div class="metric-tile live">
+            <i class="fas fa-coins"></i>
+            <div class="value" id="dRevenue">0₵</div>
+            <div class="label">Revenue (Paid)</div>
+          </div>
+          <div class="metric-tile">
+            <i class="fas fa-hourglass-half"></i>
+            <div class="value" id="dPending">0</div>
+            <div class="label">Pending</div>
+          </div>
+          <div class="metric-tile">
+            <i class="fas fa-check-circle"></i>
+            <div class="value" id="dPaidCount">0</div>
+            <div class="label">Completed</div>
+          </div>
+        </div>
+        <div class="analytics-mini">
+          <div class="metric-tile">
+            <i class="fas fa-cube"></i>
+            <div class="value" id="totalMiniLoavesSold">0</div>
+            <div class="label">Mini Loaves Sold</div>
+          </div>
+          <div class="metric-tile">
+            <i class="fas fa-bread-slice"></i>
+            <div class="value" id="totalSmallLoavesSold">0</div>
+            <div class="label">Small Loaves Sold</div>
+          </div>
+          <div class="metric-tile" style="grid-column: span 2;">
+            <i class="fas fa-star"></i>
+            <div class="value" id="topFlavor">—</div>
+            <div class="label">Top Trending Flavour</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-modern">
+        <div class="section-title"><i class="fas fa-list-check"></i> Recent Orders</div>
+        <div class="filter-bar"
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; align-items: center;">
+          <input type="text" id="searchOrders" class="premium-input" placeholder="Search orders..."
+            style="flex: 2; margin-bottom: 0;">
+          <select id="statusSelect" class="premium-input" style="flex: 1; margin-bottom: 0; min-width: 120px;">
+            <option value="all">All Status</option>
+            <option value="Paid">Paid</option>
+            <option value="Pending">Pending</option>
+          </select>
+          <select id="dateSelect" class="premium-input" style="flex: 1; margin-bottom: 0; min-width: 120px;">
+            <option value="today">Today</option>
+            <option value="week">This Week</option>
+            <option value="all">All Time</option>
+          </select>
+          <button id="exportSales" class="btn btn-pending"
+            style="padding: 10px 15px; border-radius: 12px; height: 48px;" title="Export CSV">
+            <i class="fas fa-file-export"></i>
+          </button>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-container"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+          <div class="glass" style="padding: 1rem; border-radius: var(--radius-lg);">
+            <div class="section-title" style="font-size: 0.9rem; margin-bottom: 0.5rem;"><i
+                class="fas fa-chart-area"></i> Revenue (7 Days)</div>
+            <canvas id="revenueChart"></canvas>
+          </div>
+          <div class="glass" style="padding: 1rem; border-radius: var(--radius-lg);">
+            <div class="section-title" style="font-size: 0.9rem; margin-bottom: 0.5rem;"><i
+                class="fas fa-chart-pie"></i> Product Mix</div>
+            <canvas id="mixChart"></canvas>
+          </div>
+        </div>
+
+        <div class="section-title"><i class="fas fa-list-check"></i> Recent Orders</div>
+        <div id="ordersListModern">
+          <!-- Loaded via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Panel -->
+    <div id="inventoryPanel" style="display: none;">
+      <div class="card-modern">
+        <div class="section-title"><i class="fas fa-boxes-stacked"></i> Inventory Tracker</div>
+        <div class="inventory-controls" style="display: flex; gap: 8px; margin-bottom: 1.5rem;">
+          <input type="text" id="invItemName" class="premium-input" placeholder="Item Name (e.g. Flour)"
+            style="flex: 2; margin-bottom: 0;">
+          <input type="number" id="invItemQty" class="premium-input" placeholder="Qty"
+            style="flex: 0.5; margin-bottom: 0;">
+          <button id="addInvItem" class="btn btn-save" style="flex: 0.5; padding: 0 15px;"><i
+              class="fas fa-plus"></i></button>
+        </div>
+        <div id="inventoryList">
+          <!-- Loaded via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Customers Panel -->
+    <div id="customersPanel" style="display: none;">
+      <div class="card-modern">
+        <div class="section-title"><i class="fas fa-users"></i> Customer History</div>
+        <input type="text" id="searchCustomers" class="premium-input" placeholder="Search by name or phone...">
+        <div id="customersList">
+          <!-- Loaded via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settingsPanel" style="display: none;">
+      <div class="card-modern">
+        <div class="section-title"><i class="fas fa-cog"></i> Business Settings</div>
+
+        <section style="margin-bottom: 2rem;">
+          <div class="section-title" style="font-size: 1rem;"><i class="fas fa-cake"></i> Manage Flavours</div>
+          <div class="inventory-controls" style="display: flex; gap: 8px;">
+            <input type="text" id="newFlavorName" class="premium-input" placeholder="Flavor name"
+              style="margin-bottom:0;">
+            <button id="addFlavorAction" class="btn btn-save" style="flex: 0.3;"><i class="fas fa-plus"></i></button>
+          </div>
+          <div id="settingsFlavors" class="grid-check" style="margin-top: 1rem;"></div>
+        </section>
+
+        <section style="margin-bottom: 2rem;">
+          <div class="section-title" style="font-size: 1rem;"><i class="fas fa-candy-cane"></i> Manage Toppings</div>
+          <div class="inventory-controls" style="display: flex; gap: 8px;">
+            <input type="text" id="newToppingName" class="premium-input" placeholder="Topping name"
+              style="margin-bottom:0;">
+            <button id="addToppingAction" class="btn btn-save" style="flex: 0.3;"><i class="fas fa-plus"></i></button>
+          </div>
+          <div id="settingsToppings" class="grid-check" style="margin-top: 1rem;"></div>
+        </section>
+
+        <section>
+          <div class="section-title" style="font-size: 1rem;"><i class="fas fa-tag"></i> Products & Pricing</div>
+          <div id="settingsProducts">
+            <!-- Loaded via JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Crumbs Vault Card -->
+      <div class="card-modern" style="margin-top: 1.5rem;">
+        <div class="section-title"><i class="fas fa-shield-halved"></i> Crumbs Vault</div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.4;">
+          Secure your bakery's history. Enable persistent browser storage, restore from rolling local checkpoints, or
+          backup your entire database to a safe offline file.
+        </p>
+
+        <!-- Storage Persistence Section -->
+        <section style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border);">
+          <div class="section-title" style="font-size: 0.95rem; margin-bottom: 0.8rem;"><i class="fas fa-database"></i>
+            Storage Persistence</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div id="persistenceStatusPill" class="status-badge"
+              style="background: var(--warning); color: white; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.75rem;">
+              <i class="fas fa-circle-notch fa-spin"></i> Checking...
+            </div>
+            <button id="requestPersistenceBtn" class="btn btn-save"
+              style="font-size: 0.75rem; padding: 8px 16px; border-radius: 20px; display: none;">
+              <i class="fas fa-key"></i> Lock Storage
+            </button>
+          </div>
+          <div id="storageEstimateInfo" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;">
+            Retrieving storage details...
+          </div>
+        </section>
+
+        <!-- Manual File Backup Section -->
+        <section style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border);">
+          <div class="section-title" style="font-size: 0.95rem; margin-bottom: 0.8rem;"><i
+              class="fas fa-file-export"></i> Manual File Backup</div>
+          <div class="button-group" style="margin-top: 0; display: flex; gap: 10px;">
+            <button id="exportVaultBtn" class="btn btn-pending"
+              style="flex: 1; padding: 10px; font-size: 0.8rem; border-radius: 12px;">
+              <i class="fas fa-download"></i> Export JSON
+            </button>
+            <label for="importVaultFile" class="btn btn-save"
+              style="flex: 1; padding: 10px; font-size: 0.8rem; border-radius: 12px; cursor: pointer; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+              <i class="fas fa-upload"></i> Import JSON
+              <input type="file" id="importVaultFile" accept=".json" style="display: none;">
+            </label>
+          </div>
+        </section>
+
+        <!-- Automated Checkpoints Section -->
+        <section>
+          <div class="section-title" style="font-size: 0.95rem; margin-bottom: 0.8rem;"><i
+              class="fas fa-clock-rotate-left"></i> Rolling Auto-Checkpoints</div>
+          <div id="autoCheckpointsContainer" style="display: flex; flex-direction: column; gap: 8px;">
+            <div
+              style="font-size: 0.8rem; color: var(--text-muted); font-style: italic; text-align: center; padding: 10px 0;">
+              No auto checkpoints captured yet. Checkpoints are automatically taken on database modifications.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Cloud Sync Panel -->
+    <div id="cloudPanel" style="display: none;">
+      <!-- Credentials Configuration Section -->
+      <div class="card-modern">
+        <div class="section-title"><i class="fas fa-server"></i> Crumbs Server Connector</div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.4;">
+          Connect your secure Crumbs backend server to activate online MongoDB synchronization. Keep this pointed to localhost for local testing.
+        </p>
+        <div id="mongoConfigForm">
+          <input type="text" id="mongoApiUrl" class="premium-input" placeholder="Server API URL (e.g. http://localhost:5000)" value="http://localhost:5000" style="border-radius: 12px; font-family: monospace; font-size: 0.8rem;">
+          <button id="saveMongoConfigBtn" class="btn btn-save" style="width: 100%; font-size: 0.8rem; padding: 10px; border-radius: 12px; margin-top: 8px;">
+            <i class="fas fa-link"></i> Link & Connect Backend Server
+          </button>
+        </div>
+        <div id="mongoConfigConnected" style="display: none; align-items: center; justify-content: space-between; gap: 10px; background: var(--primary-light); padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--primary);">
+          <div style="font-size: 0.85rem; text-align: left;">
+            <strong style="color: var(--primary-dark);"><i class="fas fa-circle-check"></i> Connected Server:</strong> 
+            <span id="connectedMongoApiUrl" style="font-family: monospace; color: var(--text-main);">none</span>
+          </div>
+          <button id="disconnectMongoConfigBtn" class="btn btn-delete" style="padding: 6px 12px; font-size: 0.75rem; border-radius: 8px; height: auto;">
+            <i class="fas fa-unlink"></i> Unlink Server
+          </button>
+        </div>
+      </div>
+
+      <!-- Cloud Synchronization & User Portal -->
+      <div id="cloudPortalCard" class="card-modern" style="display: none; margin-top: 1.5rem;">
+        <!-- Logged Out Portal -->
+        <div id="cloudAuthLoggedOut">
+          <div class="section-title"><i class="fas fa-user-shield"></i> Crumbs Cloud Portal</div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.4;">
+            Log in to automatically synchronize orders and inventory to the cloud, enable multi-device dashboards, and protect your database permanently.
+          </p>
+
+          <input type="email" id="cloudEmail" class="premium-input" placeholder="Email Address">
+          <input type="password" id="cloudPassword" class="premium-input" placeholder="Password">
+
+          <div class="button-group" style="margin-top: 1rem;">
+            <button id="cloudLoginBtn" class="btn btn-save" style="flex: 1;">
+              <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            <button id="cloudRegisterBtn" class="btn btn-pending" style="flex: 1;">
+              <i class="fas fa-user-plus"></i> Sign Up
+            </button>
+          </div>
+        </div>
+
+        <!-- Logged In Portal -->
+        <div id="cloudAuthLoggedIn" style="display: none;">
+          <div class="section-title" style="color: var(--accent);"><i class="fas fa-cloud-arrow-up"></i> Cloud Sync Active</div>
+          <div class="order-row glass" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 15px; background: rgba(44, 122, 62, 0.05); border-color: rgba(44, 122, 62, 0.2);">
+            <div style="font-size: 2.2rem; color: var(--accent);"><i class="fas fa-cloud"></i></div>
+            <div style="flex: 1; text-align: left;">
+              <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted); display: block;">Active Session</span>
+              <strong id="loggedInUserEmail" style="font-size: 0.95rem; color: var(--text-main); display: block;">user@bakery.com</strong>
+              <span id="cloudSyncStatusText" style="font-size: 0.75rem; color: var(--text-muted);">Real-time Cloud Sync Engine active</span>
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 10px;">
+            <button id="forceSyncCloudBtn" class="btn btn-save" style="flex: 1; padding: 12px; font-size: 0.85rem;">
+              <i class="fas fa-rotate"></i> Sync Cloud Database
+            </button>
+            <button id="cloudLogoutBtn" class="btn btn-delete" style="flex: 0.4; padding: 12px; font-size: 0.85rem;">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receiptModal" class="modal-overlay">
+    <div class="modal-container">
+      <div id="receiptInner">
+        <!-- Loaded via JS -->
+      </div>
+      <div style="display:flex; gap:10px; padding: 0 1.5rem 1.5rem;">
+        <button id="printReceiptModern" class="btn btn-save" style="background: var(--primary);">
+          <i class="fas fa-print"></i> Print / PDF
+        </button>
+        <button id="closeReceiptModern" class="btn btn-pending" style="flex: 0.5;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restore Confirmation Modal -->
+  <div id="restoreModal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 450px;">
+      <div style="padding: 1.5rem;">
+        <div class="section-title" style="color: var(--warning);"><i class="fas fa-triangle-exclamation"></i> Safe
+          Recovery Restore</div>
+        <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 1.2rem; line-height: 1.4;">
+          You are about to restore data. This will **overwrite** your current active workspace.
+        </p>
+
+        <!-- Visual Data Comparison Grid -->
+        <div
+          style="background: var(--primary-light); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); margin-bottom: 1.2rem;">
+          <div
+            style="font-size: 0.75rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 4px;">
+            Database Snapshot Analysis
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+            <thead>
+              <tr style="color: var(--text-muted); font-weight: 700; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                <th style="text-align: left; padding: 4px 0;">Metric</th>
+                <th style="text-align: right; padding: 4px 0;">Active</th>
+                <th style="text-align: right; padding: 4px 0; color: var(--accent);">Proposed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 6px 0; font-weight: 600;">Total Orders</td>
+                <td id="restoreActiveOrders" style="text-align: right;">0</td>
+                <td id="restoreBackupOrders" style="text-align: right; font-weight: 700; color: var(--accent);">0</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; font-weight: 600;">Stock Items</td>
+                <td id="restoreActiveInv" style="text-align: right;">0</td>
+                <td id="restoreBackupInv" style="text-align: right; font-weight: 700; color: var(--accent);">0</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; font-weight: 600;">Custom Flavors</td>
+                <td id="restoreActiveFlavors" style="text-align: right;">0</td>
+                <td id="restoreBackupFlavors" style="text-align: right; font-weight: 700; color: var(--accent);">0</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; font-weight: 600;">Custom Toppings</td>
+                <td id="restoreActiveToppings" style="text-align: right;">0</td>
+                <td id="restoreBackupToppings" style="text-align: right; font-weight: 700; color: var(--accent);">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">
+          * Note: Your active database will be saved as an auto-checkpoint before restoring, allowing you to undo this
+          operation if needed.
+        </p>
+      </div>
+
+      <div style="display:flex; gap:10px; padding: 0 1.5rem 1.5rem;">
+        <button id="confirmRestoreBtn" class="btn btn-save" style="background: var(--warning); flex: 1;">
+          <i class="fas fa-check-circle"></i> Confirm Overwrite
+        </button>
+        <button id="closeRestoreBtn" class="btn btn-pending" style="flex: 0.5;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync Merge Confirmation Modal -->
+  <div id="syncMergeModal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 450px;">
+      <div style="padding: 1.5rem;">
+        <div class="section-title" style="color: var(--primary-dark);"><i class="fas fa-network-wired"></i> Account Migration Alignment</div>
+        <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 1.2rem; line-height: 1.4;">
+          Your cloud account is successfully linked! Choose how you would like to align your offline data and online database:
+        </p>
+
+        <!-- Dynamic Statistics Alert -->
+        <div style="background: var(--primary-light); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); margin-bottom: 1.2rem; font-size: 0.8rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span>Current Offline Data:</span>
+            <strong><span id="syncMergeLocalOrders">0</span> orders, <span id="syncMergeLocalInv">0</span> items</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span>Existing Cloud Data:</span>
+            <strong><span id="syncMergeCloudOrders">0</span> orders, <span id="syncMergeCloudInv">0</span> items</strong>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Option A: Sync Local Up -->
+          <button id="syncMergeUploadBtn" class="btn btn-save" style="font-size: 0.8rem; padding: 12px; text-align: left; justify-content: flex-start; width: 100%;">
+            <i class="fas fa-cloud-arrow-up" style="margin-right: 8px;"></i>
+            <div style="text-align: left;">
+              <strong>Upload Offline to Cloud</strong>
+              <div style="font-size: 0.7rem; font-weight: 400; opacity: 0.9; margin-top: 2px;">Merges offline orders into your cloud account. Recommended.</div>
+            </div>
+          </button>
+          
+          <!-- Option B: Pull Cloud Down -->
+          <button id="syncMergeDownloadBtn" class="btn btn-pending" style="font-size: 0.8rem; padding: 12px; text-align: left; justify-content: flex-start; border-color: var(--primary); width: 100%;">
+            <i class="fas fa-cloud-arrow-down" style="margin-right: 8px;"></i>
+            <div style="text-align: left;">
+              <strong>Pull Cloud Data (Replace Offline)</strong>
+              <div style="font-size: 0.7rem; font-weight: 400; opacity: 0.9; margin-top: 2px;">Replaces your offline browser cache with existing cloud backups.</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content: flex-end; padding: 0 1.5rem 1.5rem; gap: 10px;">
+        <button id="closeSyncMergeBtn" class="btn btn-pending" style="padding: 10px 20px; font-size: 0.8rem; height: auto;">Decide Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>
